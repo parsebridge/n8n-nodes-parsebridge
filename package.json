@@ -1,9 +1,9 @@
 {
     "name": "n8n-nodes-parsebridge",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "description": "Parse PDFs to clean Markdown with Parsebridge",
     "license": "MIT",
-    "homepage": "",
+    "homepage": "https://parsebridge.com",
     "keywords": [
         "n8n-community-node-package"
     ],

@@ -1,0 +1,19 @@
+{
+	"node": "n8n-nodes-base.parsebridge",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Utility"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://parsebridge.com/docs"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://parsebridge.com/docs"
+			}
+		]
+	},
+	"alias": ["PDF", "Markdown", "Document Parsing", "Parsebridge"]
+}

@@ -1,19 +1,37 @@
 {
-	"node": "n8n-nodes-base.parsebridge",
+	"node": "n8n-nodes-parsebridge.parsebridge",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
-	"categories": ["Utility"],
+	"categories": [
+		"Utility"
+	],
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://parsebridge.com/docs"
+				"url": "https://parsebridge.com/integrations/n8n/"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://parsebridge.com/docs"
+				"url": "https://parsebridge.com/integrations/n8n/"
 			}
 		]
 	},
-	"alias": ["PDF", "Markdown", "Document Parsing", "Parsebridge"]
+	"alias": [
+		"PDF",
+		"PDF to Markdown",
+		"Markdown",
+		"Parse PDF",
+		"Read PDF",
+		"Extract Text from PDF",
+		"PDF to Text",
+		"OCR",
+		"OCR PDF",
+		"Scanned PDF",
+		"PDF Tables",
+		"Extract Tables from PDF",
+		"Docling",
+		"Document Parsing",
+		"Parsebridge"
+	]
 }

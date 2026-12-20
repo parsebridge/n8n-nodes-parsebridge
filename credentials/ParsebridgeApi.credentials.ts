@@ -13,7 +13,7 @@ export class ParsebridgeApi implements ICredentialType {
 
 	icon: Icon = 'file:../icons/parsebridge.svg';
 
-	documentationUrl = 'https://parsebridge.com/docs';
+	documentationUrl = 'https://parsebridge.com/integrations/n8n/';
 
 	properties: INodeProperties[] = [
 		{

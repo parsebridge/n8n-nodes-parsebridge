@@ -1,5 +1,8 @@
 import {
+	NodeApiError,
 	NodeConnectionTypes,
+	NodeOperationError,
+	type JsonObject,
 	type IExecuteFunctions,
 	type INodeExecutionData,
 	type INodeType,
@@ -8,15 +11,38 @@ import {
 
 export class Parsebridge implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Parsebridge',
+		displayName: 'Parsebridge PDF to Markdown',
 		name: 'parsebridge',
 		icon: 'file:../../icons/parsebridge.svg',
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Parse PDFs to clean Markdown',
+		description: 'Convert PDFs, including scanned pages, to Markdown with tables (hosted Docling)',
 		defaults: {
 			name: 'Parsebridge',
+		},
+		codex: {
+			categories: ['Utility'],
+			alias: [
+				'PDF',
+				'PDF to Markdown',
+				'Markdown',
+				'Parse PDF',
+				'Read PDF',
+				'Extract Text from PDF',
+				'OCR',
+				'OCR PDF',
+				'Scanned PDF',
+				'PDF Tables',
+				'Extract Tables from PDF',
+				'Docling',
+				'Document Parsing',
+				'Parsebridge',
+			],
+			resources: {
+				primaryDocumentation: [{ url: 'https://parsebridge.com/integrations/n8n/' }],
+				credentialDocumentation: [{ url: 'https://parsebridge.com/integrations/n8n/' }],
+			},
 		},
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -143,7 +169,11 @@ export class Parsebridge implements INodeType {
 					});
 					continue;
 				}
-				throw error;
+				// Local problems (e.g. missing binary data) stay operation errors; the rest are API failures
+				if (error instanceof NodeOperationError) {
+					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
+				}
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			}
 		}
 

@@ -1,11 +1,18 @@
 {
     "name": "n8n-nodes-parsebridge",
-    "version": "1.0.5",
-    "description": "Parse PDFs to clean Markdown with Parsebridge",
+    "version": "1.1.0",
+    "description": "Convert PDFs, including scanned pages, to Markdown with tables in n8n (hosted Docling)",
     "license": "MIT",
     "homepage": "https://parsebridge.com",
     "keywords": [
-        "n8n-community-node-package"
+        "n8n-community-node-package",
+        "n8n",
+        "pdf",
+        "pdf-to-markdown",
+        "markdown",
+        "ocr",
+        "docling",
+        "document-parsing"
     ],
     "author": {
         "name": "Parsebridge",

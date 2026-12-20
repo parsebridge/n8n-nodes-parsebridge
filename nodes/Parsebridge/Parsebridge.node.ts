@@ -1,5 +1,8 @@
 import {
+	NodeApiError,
 	NodeConnectionTypes,
+	NodeOperationError,
+	type JsonObject,
 	type IExecuteFunctions,
 	type INodeExecutionData,
 	type INodeType,
@@ -27,7 +30,6 @@ export class Parsebridge implements INodeType {
 				'Parse PDF',
 				'Read PDF',
 				'Extract Text from PDF',
-				'PDF to Text',
 				'OCR',
 				'OCR PDF',
 				'Scanned PDF',
@@ -167,7 +169,11 @@ export class Parsebridge implements INodeType {
 					});
 					continue;
 				}
-				throw error;
+				// Local problems (e.g. missing binary data) stay operation errors; the rest are API failures
+				if (error instanceof NodeOperationError) {
+					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
+				}
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			}
 		}
 

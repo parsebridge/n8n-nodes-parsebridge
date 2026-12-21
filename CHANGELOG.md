@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Converts Word (.docx), PowerPoint (.pptx) and images (PNG, JPEG, TIFF, WebP) as well as PDFs. The operations are now called Convert URL to Markdown and Convert File to Markdown; saved workflows keep working.
+- New Extract Data operation: invoice, receipt, bank statement or custom schema fields as JSON, from a binary file or a URL.
+- Documents over 50 pages (up to 1,000) run as a background job, and the node waits for the result. New Job Timeout option.
+- Uploads send the file's own MIME type, and API error messages are shown as they are.
+- Search terms for Word, PowerPoint, images, PDF to Text, invoices, receipts, bank statements and structured data.
+
 ## 1.1.0
 
 - The node now shows up in n8n's node search for PDF, OCR, Markdown and Docling: search terms are set in the node description, and the codex file uses the package's node ID.

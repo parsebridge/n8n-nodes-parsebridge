@@ -1,7 +1,7 @@
 {
     "name": "n8n-nodes-parsebridge",
-    "version": "1.1.0",
-    "description": "Convert PDFs, including scanned pages, to Markdown with tables in n8n (hosted Docling)",
+    "version": "1.2.0",
+    "description": "Convert PDFs (including scanned pages), Word, PowerPoint and images to Markdown, and extract invoice, receipt and bank statement data as JSON in n8n (hosted Docling)",
     "license": "MIT",
     "homepage": "https://parsebridge.com",
     "keywords": [
@@ -12,7 +12,17 @@
         "markdown",
         "ocr",
         "docling",
-        "document-parsing"
+        "document-parsing",
+        "docx",
+        "word-to-markdown",
+        "pptx",
+        "powerpoint",
+        "image-to-text",
+        "invoice-extraction",
+        "receipt-ocr",
+        "bank-statement",
+        "data-extraction",
+        "json"
     ],
     "author": {
         "name": "Parsebridge",

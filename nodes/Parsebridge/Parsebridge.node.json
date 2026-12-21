@@ -2,9 +2,7 @@
 	"node": "n8n-nodes-parsebridge.parsebridge",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
-	"categories": [
-		"Utility"
-	],
+	"categories": ["Utility"],
 	"resources": {
 		"credentialDocumentation": [
 			{
@@ -32,6 +30,23 @@
 		"Extract Tables from PDF",
 		"Docling",
 		"Document Parsing",
-		"Parsebridge"
+		"Parsebridge",
+		"Word to Markdown",
+		"DOCX",
+		"DOCX to Markdown",
+		"PowerPoint",
+		"PPTX",
+		"PowerPoint to Markdown",
+		"Image to Text",
+		"OCR Image",
+		"Extract Invoice Data",
+		"Invoice OCR",
+		"Invoice",
+		"Receipt",
+		"Receipt OCR",
+		"Bank Statement",
+		"Structured Data",
+		"Data Extraction",
+		"JSON"
 	]
 }

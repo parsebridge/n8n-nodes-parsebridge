@@ -6,6 +6,9 @@
 - New Extract Data operation: invoice, receipt, bank statement or custom schema fields as JSON, from a binary file or a URL.
 - Documents over 50 pages (up to 1,000) run as a background job, and the node waits for the result. New Job Timeout option.
 - Uploads send the file's own MIME type, and API error messages are shown as they are.
+- Background jobs send an Idempotency-Key, so Retry On Fail never starts (or charges) a second job, and errors while waiting name the job ID and how to fetch its result.
+- Validation errors from the API (such as an invalid URL) show their message.
+- Compatibility corrected to n8n 1.85.0 or later.
 - Search terms for Word, PowerPoint, images, PDF to Text, invoices, receipts, bank statements and structured data.
 
 ## 1.1.0

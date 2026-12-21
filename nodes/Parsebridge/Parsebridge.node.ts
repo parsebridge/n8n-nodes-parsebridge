@@ -296,7 +296,7 @@ export class Parsebridge implements INodeType {
 		const call = async (
 			method: IHttpRequestOptions['method'],
 			path: string,
-			request: Pick<IHttpRequestOptions, 'body' | 'headers'> = {},
+			request: Pick<IHttpRequestOptions, 'body' | 'headers' | 'timeout'> = {},
 		): Promise<ApiResponse> => {
 			const response = (await this.helpers.httpRequestWithAuthentication.call(
 				this,
@@ -316,12 +316,25 @@ export class Parsebridge implements INodeType {
 			return { statusCode: response.statusCode, body };
 		};
 
+		// The API's error text: a string, or validation issues ({ issues: [{ message }] })
+		const errorMessage = (body: IDataObject, statusCode: number): string => {
+			if (typeof body.error === 'string' && body.error) return body.error;
+			const issues = (body.error as IDataObject | undefined)?.issues;
+			if (Array.isArray(issues)) {
+				const messages = issues
+					.map((issue) => (issue as IDataObject)?.message)
+					.filter((message): message is string => typeof message === 'string');
+				if (messages.length) return messages.join('; ');
+			}
+			return `Request failed (${statusCode})`;
+		};
+
 		// Returns the body of a successful response, or throws the API's error message
 		const ok = (response: ApiResponse, itemIndex: number): IDataObject => {
 			const { statusCode, body } = response;
 			if (statusCode < 300) return body;
 			throw new NodeApiError(this.getNode(), body as JsonObject, {
-				message: typeof body.error === 'string' ? body.error : `Request failed (${statusCode})`,
+				message: errorMessage(body, statusCode),
 				description: typeof body.code === 'string' ? `Error code: ${body.code}` : undefined,
 				httpCode: String(statusCode),
 				itemIndex,
@@ -343,10 +356,15 @@ export class Parsebridge implements INodeType {
 		};
 
 		// POSTs a document with extra fields: JSON for a URL, multipart/form-data for a file
-		const send = (path: 'parse' | 'jobs' | 'extract', source: Source, fields: IDataObject = {}) => {
+		const send = (
+			path: 'parse' | 'jobs' | 'extract',
+			source: Source,
+			fields: IDataObject = {},
+			headers: Record<string, string> = {},
+		) => {
 			if (source.kind === 'url') {
 				return call('POST', path === 'extract' ? `/${path}` : `/${path}/url`, {
-					headers: { 'Content-Type': 'application/json' },
+					headers: { ...headers, 'Content-Type': 'application/json' },
 					body: { url: source.url, ...fields },
 				});
 			}
@@ -369,35 +387,68 @@ export class Parsebridge implements INodeType {
 				Buffer.from(`\r\n--${boundary}--\r\n`),
 			);
 			return call('POST', path === 'extract' ? `/${path}` : `/${path}/document`, {
-				headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+				headers: { ...headers, 'Content-Type': `multipart/form-data; boundary=${boundary}` },
 				body: Buffer.concat(parts),
 			});
 		};
 
 		// Starts a job and waits for its Markdown. Credits of a failed job are refunded.
+		// The Idempotency-Key is the same for every retry of this item in this execution,
+		// so Retry On Fail gets the already started (and charged) job instead of a new one.
 		const runJob = async (source: Source, timeoutMinutes: number, itemIndex: number) => {
-			const started = ok(await send('jobs', source), itemIndex);
+			const executionId = this.getExecutionId?.();
+			const headers: Record<string, string> = executionId
+				? { 'Idempotency-Key': `n8n-${executionId}-${this.getNode().id}-${itemIndex}` }
+				: {};
+			const started = ok(await send('jobs', source, {}, headers), itemIndex);
 			const jobId = String(started.jobId);
 			const deadline = Date.now() + timeoutMinutes * 60_000;
-			let job = started;
-			while (job.status === 'queued' || job.status === 'processing') {
+			const recovery = `Fetch its Markdown within 24 hours of it finishing with GET ${API_URL}/jobs/${jobId}/result.`;
+
+			// Throws once the execution is cancelled or the deadline has passed
+			const checkTime = () => {
 				if (this.getExecutionCancelSignal?.()?.aborted) {
 					throw new NodeOperationError(this.getNode(), 'The execution was cancelled', {
 						itemIndex,
+						description: `Job ${jobId} keeps running. ${recovery}`,
 					});
 				}
-				if (Date.now() > deadline) {
+				const remaining = deadline - Date.now();
+				if (remaining <= 0) {
 					throw new NodeOperationError(
 						this.getNode(),
 						`Job ${jobId} did not finish within ${timeoutMinutes} minutes`,
 						{
 							itemIndex,
-							description: `The job keeps running. Fetch its Markdown within 24 hours of it finishing with GET ${API_URL}/jobs/${jobId}/result, or raise the Job Timeout option.`,
+							description: `The job keeps running. ${recovery} Or raise the Job Timeout option.`,
 						},
 					);
 				}
-				await sleep(POLL_INTERVAL_MS);
-				job = ok(await call('GET', `/jobs/${jobId}`), itemIndex);
+				return remaining;
+			};
+
+			// Status and result requests: bounded by the deadline, errors name the job
+			const poll = async (path: string) => {
+				const timeout = checkTime();
+				try {
+					return ok(await call('GET', path, { timeout }), itemIndex);
+				} catch (error) {
+					if (error instanceof NodeApiError || error instanceof NodeOperationError) {
+						error.description = `${error.description ? `${error.description} ` : ''}Job ${jobId}: ${recovery}`;
+						throw error;
+					}
+					throw new NodeOperationError(this.getNode(), error as Error, {
+						itemIndex,
+						description: `Job ${jobId}: ${recovery}`,
+					});
+				}
+			};
+
+			let job = started;
+			while (job.status === 'queued' || job.status === 'processing') {
+				checkTime();
+				await sleep(Math.min(POLL_INTERVAL_MS, Math.max(deadline - Date.now(), 0)));
+				job = await poll(`/jobs/${jobId}`);
 			}
 			if (job.status === 'failed') {
 				throw new NodeApiError(this.getNode(), job as JsonObject, {
@@ -405,7 +456,7 @@ export class Parsebridge implements INodeType {
 					itemIndex,
 				});
 			}
-			return ok(await call('GET', `/jobs/${jobId}/result`), itemIndex);
+			return await poll(`/jobs/${jobId}/result`);
 		};
 
 		for (let i = 0; i < items.length; i++) {

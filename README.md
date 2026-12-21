@@ -92,7 +92,11 @@ Email Trigger (IMAP, download attachments) → **Parsebridge: Extract Data** (In
 
 ### Example: documents for an AI agent
 
-Google Drive (download) → **Parsebridge: Convert File to Markdown** → AI Agent or vector store, using `{{ $json.content }}`. The node also works as an AI Agent tool.
+Google Drive (download) → **Parsebridge: Convert File to Markdown** → AI Agent or vector store, using `{{ $json.content }}`.
+
+### Example: as an AI Agent tool
+
+Attach the node to an AI Agent's tools and use a URL input, since a tool call passes JSON, not files: **Convert URL to Markdown** or **Extract Data** with Input set to URL and URL set to `{{ $fromAI('url', 'Link to the document') }}`. For files, convert them in a step before the agent instead.
 
 ## Credentials
 
@@ -104,7 +108,7 @@ You need a Parsebridge API key to use this node.
 
 ## Compatibility
 
-Compatible with n8n version 1.60.0 or later.
+Compatible with n8n version 1.85.0 or later.
 
 ## Resources
 

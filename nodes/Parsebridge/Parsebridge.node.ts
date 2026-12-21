@@ -23,6 +23,17 @@ type Source =
 
 type ApiResponse = { statusCode: number; body: IDataObject };
 
+// Short fingerprint of a document (FNV-1a), so each document gets its own Idempotency-Key
+const fingerprint = (source: Source): string => {
+	const bytes = source.kind === 'url' ? Buffer.from(source.url) : source.data;
+	let hash = 0x811c9dc5;
+	for (let i = 0; i < bytes.length; i++) {
+		hash ^= bytes[i];
+		hash = Math.imul(hash, 0x01000193);
+	}
+	return `${bytes.length.toString(36)}-${(hash >>> 0).toString(36)}`;
+};
+
 const EXAMPLE_SCHEMA = `{
   "fields": [
     { "name": "policyNumber", "type": "identifier", "aliases": ["policy no"] },
@@ -393,12 +404,15 @@ export class Parsebridge implements INodeType {
 		};
 
 		// Starts a job and waits for its Markdown. Credits of a failed job are refunded.
-		// The Idempotency-Key is the same for every retry of this item in this execution,
+		// The Idempotency-Key is the same for every retry of this document in this execution,
 		// so Retry On Fail gets the already started (and charged) job instead of a new one.
+		// The fingerprint keeps documents apart when a loop sends each one as item 0.
 		const runJob = async (source: Source, timeoutMinutes: number, itemIndex: number) => {
 			const executionId = this.getExecutionId?.();
 			const headers: Record<string, string> = executionId
-				? { 'Idempotency-Key': `n8n-${executionId}-${this.getNode().id}-${itemIndex}` }
+				? {
+						'Idempotency-Key': `n8n-${executionId}-${this.getNode().id}-${itemIndex}-${fingerprint(source)}`,
+					}
 				: {};
 			const started = ok(await send('jobs', source, {}, headers), itemIndex);
 			const jobId = String(started.jobId);
@@ -450,9 +464,14 @@ export class Parsebridge implements INodeType {
 				await sleep(Math.min(POLL_INTERVAL_MS, Math.max(deadline - Date.now(), 0)));
 				job = await poll(`/jobs/${jobId}`);
 			}
+			// A retried start returns the earlier job without its error; its status has it
+			if (job.status === 'failed' && job.error === undefined) {
+				job = await poll(`/jobs/${jobId}`);
+			}
 			if (job.status === 'failed') {
 				throw new NodeApiError(this.getNode(), job as JsonObject, {
 					message: `${String(job.error ?? 'The job failed')}. Your credits were refunded.`,
+					description: `Job ${jobId}`,
 					itemIndex,
 				});
 			}

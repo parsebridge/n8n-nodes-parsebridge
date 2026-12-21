@@ -1,6 +1,6 @@
 {
     "name": "n8n-nodes-parsebridge",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "description": "Convert PDFs (including scanned pages), Word, PowerPoint and images to Markdown, and extract invoice, receipt and bank statement data as JSON in n8n (hosted Docling)",
     "license": "MIT",
     "homepage": "https://parsebridge.com",

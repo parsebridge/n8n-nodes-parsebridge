@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Errors while waiting for a background job are wrapped in n8n's error types, so the package passes n8n's community package scan.
+- Input and Document Type are marked as required.
+
 ## 1.2.0
 
 - Converts Word (.docx), PowerPoint (.pptx) and images (PNG, JPEG, TIFF, WebP) as well as PDFs. The operations are now called Convert URL to Markdown and Convert File to Markdown; saved workflows keep working.

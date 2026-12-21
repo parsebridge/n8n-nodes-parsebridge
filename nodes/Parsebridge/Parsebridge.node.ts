@@ -149,6 +149,7 @@ export class Parsebridge implements INodeType {
 				displayName: 'Input',
 				name: 'source',
 				type: 'options',
+				required: true,
 				noDataExpression: true,
 				options: [
 					{ name: 'Binary File', value: 'file' },
@@ -228,6 +229,7 @@ export class Parsebridge implements INodeType {
 				displayName: 'Document Type',
 				name: 'documentType',
 				type: 'options',
+				required: true,
 				options: [
 					{
 						name: 'Bank Statement',
@@ -340,13 +342,15 @@ export class Parsebridge implements INodeType {
 			return `Request failed (${statusCode})`;
 		};
 
-		// Returns the body of a successful response, or throws the API's error message
-		const ok = (response: ApiResponse, itemIndex: number): IDataObject => {
+		// Returns the body of a successful response, or throws the API's error message.
+		// `note` is added to the error's description.
+		const ok = (response: ApiResponse, itemIndex: number, note?: string): IDataObject => {
 			const { statusCode, body } = response;
 			if (statusCode < 300) return body;
+			const code = typeof body.code === 'string' ? `Error code: ${body.code}` : undefined;
 			throw new NodeApiError(this.getNode(), body as JsonObject, {
 				message: errorMessage(body, statusCode),
-				description: typeof body.code === 'string' ? `Error code: ${body.code}` : undefined,
+				description: [code, note].filter(Boolean).join(' ') || undefined,
 				httpCode: String(statusCode),
 				itemIndex,
 			});
@@ -444,18 +448,17 @@ export class Parsebridge implements INodeType {
 			// Status and result requests: bounded by the deadline, errors name the job
 			const poll = async (path: string) => {
 				const timeout = checkTime();
+				const note = `Job ${jobId}: ${recovery}`;
+				let response: ApiResponse;
 				try {
-					return ok(await call('GET', path, { timeout }), itemIndex);
+					response = await call('GET', path, { timeout });
 				} catch (error) {
-					if (error instanceof NodeApiError || error instanceof NodeOperationError) {
-						error.description = `${error.description ? `${error.description} ` : ''}Job ${jobId}: ${recovery}`;
-						throw error;
-					}
 					throw new NodeOperationError(this.getNode(), error as Error, {
 						itemIndex,
-						description: `Job ${jobId}: ${recovery}`,
+						description: note,
 					});
 				}
+				return ok(response, itemIndex, note);
 			};
 
 			let job = started;

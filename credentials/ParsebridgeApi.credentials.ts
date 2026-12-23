@@ -11,7 +11,10 @@ export class ParsebridgeApi implements ICredentialType {
 
 	displayName = 'Parsebridge API';
 
-	icon: Icon = 'file:../icons/parsebridge.svg';
+	icon: Icon = {
+		light: 'file:../icons/parsebridge.svg',
+		dark: 'file:../icons/parsebridge.dark.svg',
+	};
 
 	documentationUrl = 'https://parsebridge.com/integrations/n8n/';
 

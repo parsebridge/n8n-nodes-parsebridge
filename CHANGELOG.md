@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Added light and dark icons for the Parsebridge node and API credential.
+
 ## 1.2.1
 
 - Errors while waiting for a background job are wrapped in n8n's error types, so the package passes n8n's community package scan.

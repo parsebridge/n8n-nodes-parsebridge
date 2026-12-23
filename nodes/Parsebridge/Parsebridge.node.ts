@@ -54,7 +54,10 @@ export class Parsebridge implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Parsebridge PDF to Markdown',
 		name: 'parsebridge',
-		icon: 'file:../../icons/parsebridge.svg',
+		icon: {
+			light: 'file:../../icons/parsebridge.svg',
+			dark: 'file:../../icons/parsebridge.dark.svg',
+		},
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
